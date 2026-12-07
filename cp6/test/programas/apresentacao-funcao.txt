@@ -1,0 +1,7 @@
+int dobro(int n) {
+    return n * 2;
+}
+
+void principal() {
+    escreve("resultado", dobro(21));
+}

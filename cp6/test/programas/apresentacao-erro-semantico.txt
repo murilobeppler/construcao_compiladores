@@ -1,0 +1,3 @@
+void principal() {
+    int numero = "texto";
+}
