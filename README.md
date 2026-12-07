@@ -1,4 +1,4 @@
-# Projeto do Compilador — Checkpoints 1 a 4
+# Projeto do Compilador — Checkpoints 1 a 6
 
 Este repositório contém o desenvolvimento modular do compilador para a disciplina de Construção de Compiladores. Cada etapa (checkpoint) é **autocontida**, permitindo a compilação, execução e testes isolados, mantendo histórico de regressão entre as fases.
 
@@ -41,7 +41,7 @@ construcao_compiladores/
 │   ├── ast-design.md              # Decisões de projeto da AST e mapeamento sintático
 │   └── log-uso-ia.md              # Log de transparência no uso de IA
 │
-└── cp4/                           # Checkpoint 4: Tabela de Símbolos e Passada de Identificação
+├── cp4/                           # Checkpoint 4: Tabela de Símbolos e Passada de Identificação
     ├── exemplos/                  # Exemplos válidos de programas completos
     ├── src/
     │   ├── ast/                   # AST do CP3 com campo 'decl' em nós de uso (Id, Assign, Call)
@@ -57,6 +57,38 @@ construcao_compiladores/
     │   └── regressao-cp3/         # Arquivos de teste de regressão do CP3
     ├── escopo-design.md           # Rastreamento de ambiente, Symbol e as 5 decisões de projeto
     └── log-uso-ia.md              # Log de transparência no uso de IA
+│
+├── cp5/                           # Checkpoint 5: Verificação de Tipos
+    ├── exemplos/                  # Programas completos para teste manual
+    ├── src/
+    │   ├── ast/                   # AST decorada com tipos em expressões
+    │   ├── symbols/               # Símbolos com tipo e assinatura das sub-rotinas
+    │   ├── tipos/                 # RegrasDeTipos, TypeChecker, SempreRetorna e Verificador
+    │   └── visitor/               # Visitors de AST, identificação e impressão
+    ├── test/
+    │   ├── RegrasTest.java        # Regras isoladas de operadores e compatibilidade
+    │   ├── TipagemTest.java       # Verificação completa e 3000 programas aleatórios
+    │   ├── IdentificationTest.java# Regressão da identificação do CP4
+    │   ├── SymbolTableTest.java   # Regressão da tabela de símbolos do CP4
+    │   ├── AstTest.java           # Regressão da AST do CP3
+    │   ├── ParserTest.java        # Regressão do parser do CP2
+    │   ├── programas/             # Casos das 11 decisões e cenários de tipagem
+    │   ├── esperado/              # Saídas esperadas da verificação
+    │   ├── regressao-cp3/         # Arquivos de regressão do CP3
+    │   └── regressao-cp4/         # Arquivos de regressão do CP4
+    ├── escopo-design.md           # Decisões de escopo herdadas do CP4
+    └── log-uso-ia.md              # Log de transparência no uso de IA
+│
+└── cp6/                           # Checkpoint 6: Compilador completo e geração de código
+    ├── build.sh                   # Compila o CP6 e executa o ponto de entrada
+    ├── exemplos/                  # Programa completo para compilação manual
+    ├── src/
+    │   ├── codegen/               # Gerador de código C e controle de nomes
+    │   └── CompiladorMain.java    # Frente do compilador completa
+    ├── test/
+    │   ├── CodeGeneratorTest.java # Testes do gerador e do fluxo completo
+    │   └── programas/             # Casos de apresentação e regressão
+    └── README.md                  # Instruções específicas da entrega final
 ```
 
 ---
@@ -110,6 +142,69 @@ java -cp out ParserTest
 java -cp out ParserMain test/programas/prog1-valido-sombreamento.txt --resolucao
 ```
 
+### Checkpoint 5 — Verificação de Tipos
+```bash
+cd cp5
+javac -encoding UTF-8 -d out src/*.java src/ast/*.java src/visitor/*.java src/symbols/*.java src/tipos/*.java test/*.java
+
+# Regras isoladas de operadores, unários e compatibilidade
+java -cp out RegrasTest
+
+# Verificação completa dos programas e robustez aleatória
+java -cp out TipagemTest
+
+# Regressões contínuas dos checkpoints anteriores
+java -cp out IdentificationTest
+java -cp out SymbolTableTest
+java -cp out AstTest
+java -cp out ParserTest
+
+# Execução manual com análise contextual e de tipos
+java -cp out ParserMain exemplos/valido.txt
+java -cp out ParserMain exemplos/valido.txt --tipos
+java -cp out ParserMain exemplos/valido.txt --resolucao
+```
+
+### Checkpoint 6 — Compilador Completo & Geração de Código
+```bash
+cd cp6
+./build.sh test/programas/apresentacao-variaveis.txt variaveis.c
+./build.sh test/programas/apresentacao-funcao.txt funcao.c --executar
+
+# Testes específicos da geração
+javac -encoding UTF-8 -d out src/*.java src/ast/*.java src/visitor/*.java src/symbols/*.java src/tipos/*.java src/codegen/*.java test/*.java
+java -cp out CodeGeneratorTest
+```
+
+O CP6 gera código C a partir da AST já identificada e tipada. O ponto de entrada `CompiladorMain` rejeita programas com erros léxicos/sintáticos ou semânticos antes da geração. Com `--executar`, o resultado C é compilado com `gcc` e executado.
+
+Programas preparados para a apresentação:
+
+- Erro léxico: `cp6/test/programas/apresentacao-erro-lexico.txt`
+- Erro sintático: `cp6/test/programas/apresentacao-erro-sintatico.txt`
+- Erro semântico: `cp6/test/programas/apresentacao-erro-semantico.txt`
+- Variáveis globais e locais com `principal`: `cp6/test/programas/apresentacao-variaveis.txt`
+- Função chamada pelo `principal`: `cp6/test/programas/apresentacao-funcao.txt`
+
+No CP5, `Verificador.verifica(...)` executa a identificação (CP4) e a verificação de tipos (CP5) em uma única rodada. O programa é aceito quando não há erros contextuais; avisos não impedem a passagem para a geração de código. Os tipos das expressões são gravados na AST, em `Expr.tipo`, para uso das fases posteriores.
+
+As regras implementadas abrangem:
+
+- Tipos básicos `int`, `double`, `bool`, `char`, `string` e `void`.
+- Operadores aritméticos, de resto, relacionais, igualdade e lógicos.
+- Operadores unários de negativação e lógica.
+- Conversão implícita segura de `int` para `double`.
+- Compatibilidade em inicialização, atribuição, argumentos e `return`.
+- Verificação de condições, chamadas, procedimentos e funções.
+- Aridade e tipos dos argumentos.
+- Uso de função/procedimento no contexto correto.
+- Literal inteiro fora da faixa de 16 bits.
+- Aviso para variável local que pode não possuir valor.
+- Exigência de `return` em todos os caminhos das funções.
+- Propagação de `ERRO` sem cascata de mensagens.
+
+As 11 decisões documentadas pelos casos de teste do CP5 são: promoção `int` para `double`, conversão não automática entre `char` e `int`, uso limitado de `bool` em operações aritméticas, ausência de operadores sobre `string`, regras de igualdade, função usada como comando, recursão mútua, aridade e tipos de argumentos, retorno em todos os caminhos, ausência de sobrecarga e exigência de parênteses ao chamar sub-rotinas.
+
 ---
 
 ## Resumo dos Checkpoints
@@ -120,4 +215,6 @@ java -cp out ParserMain test/programas/prog1-valido-sombreamento.txt --resolucao
 | **CP2** | Parser LL(1) recursivo descendente | Reconhecimento sintático com recuperação em modo pânico | 18 testes sintáticos e fuzzing com 5000 sequências aleatórias |
 | **CP3** | Construção da AST e padrão Visitor | Nós semânticos desacoplados de pontuação; `TreePrinter` e `SourcePrinter` | 19 testes de AST, validação de associatividade e ida-e-volta |
 | **CP4** | Análise contextual e tabela de símbolos | Decoração dos nós de uso com `Symbol` e relatório de erros semânticos | 76 testes no total (unitários, semânticos e regressão completa) |
+| **CP5** | Verificação de tipos e regras semânticas | AST tipada, erros posicionais, avisos e compatibilidade de valores | Regras isoladas, programas documentados, regressões CP3/CP4 e 3000 programas aleatórios |
+| **CP6** | Compilador completo e geração de código | Código C compilável e executável pelo `gcc` | Casos de apresentação, testes das fases anteriores e geração executável |
 

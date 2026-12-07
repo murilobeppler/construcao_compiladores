@@ -1,0 +1,39 @@
+Evidencia da entrega final - Checkpoint 6
+Data: 07/12/2026
+
+RegrasTest:
+- 500 assercoes
+- 0 falhas
+
+TipagemTest:
+- 52 assercoes
+- 0 falhas
+
+CodeGeneratorTest:
+- programas de variaveis e funcao aprovados
+- codigo C gerado para ambos
+
+ParserTest:
+- 19 testes
+- 0 falhas
+
+AstTest:
+- 19 testes
+- 0 falhas
+
+IdentificationTest:
+- 14 testes
+- 0 falhas
+
+SymbolTableTest:
+- 24 testes
+- 0 falhas
+
+Execucao manual:
+- apresentacao-variaveis.txt: gerou C, compilou com gcc e imprimiu
+  "variaveis 10 1.5 15 true"
+- apresentacao-funcao.txt: gerou C, compilou com gcc e imprimiu
+  "resultado 42"
+- apresentacao-erro-lexico.txt: rejeitado com erro lexico e sintatico no mesmo programa
+- apresentacao-erro-sintatico.txt: rejeitado com erro sintatico
+- apresentacao-erro-semantico.txt: rejeitado com erro de inicializacao de tipo

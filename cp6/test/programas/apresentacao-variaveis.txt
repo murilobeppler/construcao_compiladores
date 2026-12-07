@@ -1,0 +1,8 @@
+int quantidade = 10;
+double taxa = 1.5;
+
+void principal() {
+    int local = quantidade + 5;
+    bool ativo = local == 15;
+    escreve("variaveis", quantidade, taxa, local, ativo);
+}
